@@ -1110,7 +1110,7 @@ clear -plainG; apply: (iffP (closureP _ _ _)) => [[y /=]|]; last first.
 by rewrite plain_orbit // !inE => zy /pred2P [?|?]; subst y; rewrite zy.
 Qed.
 
-Let edgeN x : edge x \in N = (x \in N). 
+Let edgeN x : (edge x \in N) = (x \in N). 
 Proof. clear. symmetry. apply: closure_closed => //=. exact: cedgeC. Qed.
 
 Lemma del_node_cnode (u v : del_node) : cnode u v = cnode (val u) (val v).
@@ -1141,7 +1141,7 @@ Hypothesis simple : simple_hmap.
 Let simple' :  forall x y : G , x != y -> cnode x y -> ~~ cnode (face x) (face y).
 Proof. by move=> x y xDy n_xy; rewrite cnode1 cnode1r !plain_eq' // simple. Qed.
 
-Hypothesis deg2 : forall x : G, node x == x = false.
+Hypothesis deg2 : forall x : G, (node x == x) = false.
 
 (* the following forbids two things:
    - parallel edges having one end at the removed node (would result in n-neighbors in N)

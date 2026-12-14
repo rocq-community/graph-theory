@@ -154,7 +154,7 @@ Implicit Types (H A S : {set G}).
 Definition stabsets H := [set S : {set G} | S \subset H & stable S].
 
 (* mostly useful in the right to left region to reestablish [stabsets] *)
-Lemma in_stabsets B H : B \in stabsets H = (B \subset H) && @stable G B.
+Lemma in_stabsets B H : (B \in stabsets H) = (B \subset H) && @stable G B.
 Proof. by rewrite !inE. Qed.
 
 Lemma stabsetsP H S : reflect (S \subset H /\ stable S) (S \in stabsets H).

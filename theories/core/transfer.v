@@ -371,7 +371,7 @@ Qed.
 
 Lemma oiso2_pIO_vfun (F G : pre_graph) (isF : is_graph F) (isG : is_graph G) 
   (i : pack F ≃2 pack G) z (Vz : z \in vset F) : 
-  z \in pIO F = (val (i (Sub z Vz)) \in pIO G).
+  (z \in pIO F) = (val (i (Sub z Vz)) \in pIO G).
 Proof. by rewrite (oiso2_pIO (OIso2 i)) //= vfun_bodyE. Qed. 
 
 Lemma pack_v_IO (F : pre_graph) (isF : is_graph F) z (Hz : z \notin pIO F) : 
@@ -544,7 +544,7 @@ Proof.
   - move => v. rewrite /= /update. (* simpl should not expose tst_dot *)
     case: (altP (v =P pack_v x)) => [->|D]. 
     + by rewrite pack_vK // eqxx.
-    + suff -> : (fsval v == x = false) by []. 
+    + suff -> : ((fsval v == x) = false) by []. 
       apply: contra_neqF D => /eqP<-. by rewrite pack_fsval.
 Defined.
 
@@ -672,7 +672,7 @@ Proof.
       by rewrite inE A. }
     iso2 (fsetD_bij (f := i) E1) (fsetD_bij (f := i.e) E2) (fun k => i.d (Sub (val k) (fsetDl (valP k)))). 
     + split. 
-      * case => e p b. rewrite fsetD_bijE. apply: P.
+      * case => e p b. rewrite (fsetD_bijE (f := i.e)). apply: P.
         move => q. 
         rewrite /=. apply/val_inj => /=. move: (fsetDl _) => He. move: (fsetDl _) => He'. move: (fsetDl _) => Hv.
         rewrite [fsval _](_ : _ = (efun_of (OIso2 i) e)) ?(@oiso2_endpoint _ _ (OIso2 i)) //=.
@@ -908,7 +908,7 @@ Proof.
 Qed.
 
 Lemma vset_add_vertex (G : pre_graph) x a z : 
-  z \in vset (G ∔ [x,a]) = (z == x) || (z \in vset G).
+  (z \in vset (G ∔ [x,a])) = (z == x) || (z \in vset G).
 Proof. by rewrite /= !inE. Qed.
 
 (** connecting the open step relation with the additive one on typed graphs *)

@@ -174,10 +174,10 @@ Proof. by move => a b []. Qed.
 Lemma inr_inj (A B : Type) : injective (@inr A B).
 Proof. by move => a b []. Qed.
 
-Lemma inr_codom_inl (T1 T2 : finType) x : inr x \in codom (@inl T1 T2) = false.
+Lemma inr_codom_inl (T1 T2 : finType) x : (inr x \in codom (@inl T1 T2)) = false.
 Proof. apply/negbTE/negP. by case/mapP. Qed.
 
-Lemma inl_codom_inr (T1 T2 : finType) x : inl x \in codom (@inr T1 T2) = false.
+Lemma inl_codom_inr (T1 T2 : finType) x : (inl x \in codom (@inr T1 T2)) = false.
 Proof. apply/negbTE/negP. by case/mapP. Qed.
 
 Lemma Some_eqE (T : eqType) (x y : T) : (Some x == Some y) = (x == y).
@@ -977,7 +977,7 @@ Proof. by firstorder. Qed.
 
 Section Preliminaries_dom.
 
-Lemma properC (T : finType) (A B : {set T}) : A \proper B = (~: B \proper ~: A).
+Lemma properC (T : finType) (A B : {set T}) : (A \proper B) = (~: B \proper ~: A).
 Proof. rewrite !properEneq setCS [~: _ == _]inj_eq 1?eq_sym //; exact/inv_inj/setCK. Qed.
 
 Lemma in11_in2 (T1 T2 : predArgType) (P : T1 -> T2 -> Prop) (A1 : {pred T1}) (A2 : {pred T2}) : 

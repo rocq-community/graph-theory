@@ -184,7 +184,7 @@ Proof.
   { apply: contraNneq Hx => ->. apply/bigcupP; exists i => //. by rewrite inE -Hy fst_mem. }
   set A' := _ |: _.
   pose q (j : 'I_n) := if j == i then pcatS (PathS (edgep xy)) (p j) else p j. 
-  have Hj (j : 'I_n) u : j != i -> u \in tagged (p j) -> (u == y = false)*(u == x = false).
+  have Hj (j : 'I_n) u : j != i -> u \in tagged (p j) -> ((u == y) = false)*((u == x) = false).
   { move => jDi u_pi. split. 
     - apply: contra_eqF (conn_disjoint conn_p jDi) => /eqP ?; subst.
       apply/set0Pn; exists (fst (p i)). by rewrite !inE u_pi.

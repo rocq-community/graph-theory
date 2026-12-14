@@ -200,7 +200,7 @@ have [/allP Y_sub_X |/allPn [y1 y1_Y y1NX]] := (boolP (all (fun z => z \in X) Y)
    apply: leq_trans maxXY. apply: subset_leq_card. 
    apply/subsetP => y1 inY. by rewrite inE Y_sub_X inY . }
   have {defY} eqY : Y =i [set y1;y2] by move=>?; rewrite defY !inE.
-  have xDy xi yi : xi \notin Y -> yi \in Y -> xi == yi = false.
+  have xDy xi yi : xi \notin Y -> yi \in Y -> (xi == yi) = false.
     by move=> xiNY; apply: contraTF => /eqP<-.
   gen have H,Py1 : y1 y2 eqY y1Dy2 / prev X y1 \notin Y. 
   { have ? : y1 \in X by rewrite Y_sub_X // eqY !inE eqxx.

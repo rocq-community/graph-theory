@@ -52,7 +52,7 @@ Proof.
   have phiT (u : G') : val u \in T :\: U -> phi @^-1 u = [set val u].
   { move/setDP => [uT uU]. apply/setP => z. rewrite !inE /phi. 
     case: pickP => [x /andP [xU xP]|H]. 
-    - rewrite -val_eqE insubdK ?inE ?xU // (_ : z == val u = false). 
+    - rewrite -val_eqE insubdK ?inE ?xU // (_ : (z == val u) = false). 
       + by apply: contraNF uU => /eqP <-.
       + apply: contraTF uT => /eqP ?. subst. 
         rewrite inE (negbTE uU) /= inE negbK. by apply/bigcupP; exists x. 

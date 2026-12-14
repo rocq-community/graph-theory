@@ -351,7 +351,7 @@ have [u zu uNH] : exists2 u, z -- u & u \notin H.
 have/andP [xDz yDz] : (x != z) && (y != z).
 { move/min3sep : sepF. rewrite -setUA !cardsU1 cards1 !inE (sg_edgeNeq xy) /=.
   by do 2 case: (_ == _). }
-have zNF : z \in F = false by rewrite (disjointFl disjF) // !inE eqxx.
+have zNF : (z \in F) = false by rewrite (disjointFl disjF) // !inE eqxx.
 have zNH : z \notin H by rewrite !inE ![z == _]eq_sym !negb_or xDz yDz zNF.
 have x_H : x \in H by rewrite !inE eqxx.
 suff connH w : connected (H :\ w).

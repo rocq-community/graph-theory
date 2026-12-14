@@ -167,7 +167,7 @@ have {z_in_AB} [z_in_A|z_in_B] := orP z_in_AB.
 Qed.
 
 Lemma last_belast (T : eqType) (x : T) (s : seq T) : 
-  uniq (x :: s) -> last x s \in belast x s = false.
+  uniq (x :: s) -> (last x s \in belast x s) = false.
 Proof. 
 elim: s x => //= y s IH x /andP [Hx ?]. rewrite inE IH // orbF.
 apply: contraNF Hx => /eqP <-. exact: mem_last.
@@ -308,4 +308,3 @@ apply/and3P; split.
     * subst z. by rewrite (disjointFl dis_q_f) // mem_head in Z1.
     * by rewrite (disjointFl dis_q_f) // def_c' !(inE,mem_rcons,mem_cat) H in Z1. 
 Qed.
-

@@ -28,7 +28,7 @@ Qed.
 Lemma freshP' (E E' : {fset nat}) : E' `<=` E -> fresh E \notin E'.
 Proof. apply: contraTN => H. apply/fsubsetPn. exists (fresh E) => //. exact: freshP. Qed.
 
-Lemma fresh_eqF (E : {fset nat}) (x : E) : val x == fresh E = false.
+Lemma fresh_eqF (E : {fset nat}) (x : E) : (val x == fresh E) = false.
 Proof. by rewrite fsval_eqF // freshP. Qed.
 
 (** * Open Graphs *)
@@ -175,7 +175,7 @@ attached to [x] is [e \in edges_at x] *)
 
 (** lemmas about [edges_at] *)
 
-Lemma edges_atE e x : e \in edges_at G x = (e \in eset G) && (incident G x e).
+Lemma edges_atE e x : (e \in edges_at G x) = (e \in eset G) && (incident G x e).
 Proof. rewrite /edges_at. by rewrite !inE. Qed.
 
 Lemma edges_atP e z : reflect (e \in eset G /\ exists b, endpt G b e = z) (e \in edges_at G z).
@@ -186,7 +186,7 @@ Proof.
 Qed.
 
 Lemma edges_atF b e x (edge_e : e \in eset G) :  
-  e \notin edges_at G x -> (endpt G b e == x = false).
+  e \notin edges_at G x -> (endpt G b e == x) = false.
 Proof. rewrite !inE /= edge_e /=. apply: contraNF => ?. by existsb b. Qed.
 
 Lemma degree_one_two x y e e1 e2 : e1 != e2 -> 

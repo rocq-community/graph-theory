@@ -902,7 +902,7 @@ Qed.
 Definition del_vertex_emb (z : D') : G' := 
   Sub (g (val z)) (del_vertex_emb_proof z).
 
-Let nxxF (z : D) : node z == z = false.
+Let nxxF (z : D) : (node z == z) = false.
 Proof.
 have := kconnected_degree (g z) connG; rewrite ltnNge. 
 apply: contraNF => /eqP /(@order_le_fix _ node 0 z).

@@ -189,9 +189,9 @@ Section JoinT.
     - move => [x|x] [y|y] // xy. 
       + case: (sbag_edge dec1 xy) => t /andP [H1 H2]. exists (inl t) => /=. by rewrite !imset_f.
       + case: (sbag_edge dec2 xy) => t /andP [H1 H2]. exists (inr t) => /=. by rewrite !imset_f.
-    - have inl_inr x t : inl x \in decompU D1 D2 (inr t) = false.
+    - have inl_inr x t : (inl x \in decompU D1 D2 (inr t)) = false.
       { rewrite /decompU /=. apply/negbTE/negP. by case/imsetP. }
-      have inr_inl x t : inr x \in decompU D1 D2 (inl t) = false.
+      have inr_inl x t : (inr x \in decompU D1 D2 (inl t)) = false.
       { rewrite /decompU /=. apply/negbTE/negP. by case/imsetP. }
       move => [x|x] [t1|t1] [t2|t2] /= ; rewrite ?inl_inr ?inr_inl // => A B. 
       + pose e := restrict [pred t | x \in D1 t] sedge.
@@ -600,7 +600,7 @@ Proof.
       * by rewrite !(sep_inR sepV).
     + case: dec1 => dec1A dec1B dec1C. case: dec2 => dec2A dec2B dec2C.
       have X (x : induced V1) (y : induced V2) : val x = val y -> 
-         ((inl x \in B (inl t1) = true) * (inr y \in B (inr t2) = true))%type.
+         (((inl x \in B (inl t1)) = true) * ((inr y \in B (inr t2)) = true))%type.
       { move => Exy. rewrite /B /decompU /= !imset_f //.
         - apply: (subsetP Ht2). rewrite !inE -{1}Exy. 
           apply/andP; split; exact: valP.

@@ -379,8 +379,8 @@ Section CheckPoints.
   Lemma sinterval_sym x y : sinterval x y = sinterval y x.
   Proof. apply/setP => p. by rewrite !inE andbC. Qed.
 
-  Lemma sinterval_bounds x y : (x \in sinterval x y = false) * 
-                               (y \in sinterval x y = false).
+  Lemma sinterval_bounds x y : ((x \in sinterval x y) = false) * 
+                               ((y \in sinterval x y) = false).
   Proof. by rewrite !inE !mem_cpl andbF. Qed.
 
   Lemma sintervalP2 x y u :
@@ -650,7 +650,7 @@ Section CheckPoints.
   Qed.
 
   Lemma ncp0 (U : {set G}) x p : 
-    x \in CP U -> ncp U p == set0 = false.
+    x \in CP U -> (ncp U p == set0) = false.
   Proof using G_conn. 
     case/connect_irredP : (G_conn p x) => q irr_q Ux.  
     case: (split_at_first Ux (path_end q)) => y [q1] [q2] [def_q CPy Hy].
@@ -757,7 +757,7 @@ Section CheckPoints.
   Qed.
 
   Lemma bag_cp (U : {set G}) x y : 
-    x \in CP U -> y \in CP U -> x \in bag U y = (x == y).
+    x \in CP U -> y \in CP U -> (x \in bag U y) = (x == y).
   Proof using G_conn. 
     move => cp_x cp_y. 
     apply/idP/idP => [|/eqP <-]; last exact: bag_id.
@@ -931,7 +931,7 @@ Section CheckpointOrder.
   Qed.
 
   Lemma cpo_cp x y : x \in cp i o -> y \in cp i o -> cpo x y ->
-    forall z, z \in cp x y = [&& (z \in cp i o), cpo x z & cpo z y].
+    forall z, (z \in cp x y) = [&& (z \in cp i o), cpo x z & cpo z y].
   Proof using.
     move=> x_cpio y_cpio.
     have [x_path y_path] : x \in the_uPath /\ y \in the_uPath.
@@ -973,5 +973,3 @@ Section CheckpointOrder.
   Qed.
 
 End CheckpointOrder.
-
-
