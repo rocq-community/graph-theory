@@ -29,7 +29,7 @@ Definition sg_irrefl (G : sgraph) : @irreflexive G (--). exact: sg_irrefl'. Qed.
 Definition sgP := (sg_sym,sg_irrefl).
 Prenex Implicits sedge.
 
-Lemma sg_edgeNeq (G : sgraph) (x y : G) : x -- y -> (x == y = false).
+Lemma sg_edgeNeq (G : sgraph) (x y : G) : x -- y -> (x == y) = false.
 Proof. apply: contraTF => /eqP ->. by rewrite sg_irrefl. Qed.
 
 Lemma sconnect_sym (G : sgraph) : @connect_sym G (--). 
@@ -453,7 +453,7 @@ Section PathIndexing.
   Qed.
 
   Lemma idx_catL (x y z u v : G) (p : Path x y) (q : Path y z) :
-    u \in p -> v \in p -> idx (pcat p q) u <= idx (pcat p q) v = (idx p u <= idx p v).
+    u \in p -> v \in p -> (idx (pcat p q) u <= idx (pcat p q) v) = (idx p u <= idx p v).
   Proof.
     move=> u_p v_p. rewrite /idx (nodesE (pcat _ _)) (lock index)/= -lock.
     by rewrite -cat_cons -nodesE !index_cat u_p v_p.
@@ -461,7 +461,7 @@ Section PathIndexing.
 
   Lemma idx_catR (x y z u v : G) (p : Path x y) (q : Path y z) :
     u \notin p -> v \notin p ->
-    idx (pcat p q) u <= idx (pcat p q) v = (idx q u <= idx q v).
+    (idx (pcat p q) u <= idx (pcat p q) v) = (idx q u <= idx q v).
   Proof.
     move=> uNp vNp. rewrite /idx (nodesE (pcat _ _)) (lock index)/= -lock.
     rewrite -cat_cons lastI cat_rcons path_last -nodesE !index_cat.
@@ -492,7 +492,7 @@ Section PathIndexing.
 
     Let irr_q : irred q. by case/irred_catE : irr_pq. Qed.
 
-    Lemma idxR u : u \in pcat p q -> u \in tail q = z <[pcat p q] u.
+    Lemma idxR u : u \in pcat p q -> (u \in tail q) = z <[pcat p q] u.
     Proof.
       move => A. symmetry. 
       rewrite /idx /pcat nodesE -cat_cons index_cat -nodesE path_end.
@@ -537,7 +537,7 @@ Section PathIndexing.
       + by rewrite eqxx index_head subn0 size_rev.
       + by rewrite mem_head.
       + by rewrite /= rev_uniq mem_rev B.
-    - have D : b == a = false. { by apply: contraNF B => /eqP->. }
+    - have D : (b == a) = false. { by apply: contraNF B => /eqP->. }
       rewrite rev_cons index_rcons. 
       + rewrite eq_sym D IH //= D. by case s.
       + by rewrite inE mem_rev A. 
@@ -788,7 +788,7 @@ Lemma trivIset_components (G : sgraph) (U : {set G}) : trivIset (components U).
 Proof.  by case/and3P : (partition_components U). Qed.
 
 Lemma partition0 (T : finType) (P : {set {set T}}) (D : {set T}) :
-  partition P D -> set0 \in P = false.
+  partition P D -> (set0 \in P) = false.
 Proof. case/and3P => _ _. by apply: contraNF. Qed.
 Arguments partition0 [T P] D.
 
@@ -1252,7 +1252,7 @@ Proof.
     case: (add_edge_pathC p) => p' Hp'. 
     case: (W _ _ p' _). by rewrite (mem_path p') Hp' -(mem_path p).
     move => q Hq. exists q. congruence. }
-  have pP u : u \in p -> u == s1 = false. { by apply: contraTF => /eqP->. }
+  have pP u : u \in p -> (u == s1) = false. { by apply: contraTF => /eqP->. }
   case: (@lift_Path_on G (add_edge s1 s2) id x y p) => //.
   - move => u v up vp /=. by rewrite {1}/edge_rel/= !(pP u,pP v) //= !andbF !orbF.
   - move => u. by rewrite mem_map // mem_enum.
@@ -1635,7 +1635,7 @@ Proof.
   - exists x y => //. by rewrite inE.
 Qed.
 
-Lemma in_edges (G : sgraph) (u v : G) : [set u; v] \in E(G) = (u -- v).
+Lemma in_edges (G : sgraph) (u v : G) : ([set u; v] \in E(G)) = (u -- v).
 Proof. 
   apply/edgesP/idP => [[x] [y] []|]; last by exists u; exists v.
   by case/doubleton_eq_iff => -[-> ->] //; rewrite sgP.
@@ -1797,7 +1797,7 @@ Implicit Types (x y z : G) (A e : {set G}).
 
 Local Open Scope implicit_scope.
 
-Lemma mem_del_edges e A : e \in E(del_edges A) = (e \in E(G)) && ~~ (e \subset A).
+Lemma mem_del_edges e A : (e \in E(del_edges A)) = (e \in E(G)) && ~~ (e \subset A).
 Proof.
 apply/edgesP/andP => [[x] [y] [-> /andP[xy xyA]]|[]]; first by rewrite in_edges.
 by move/edgesP => [x] [y] [-> xy xyNA]; exists x,y; split => //; apply/andP.  
@@ -1805,7 +1805,7 @@ Qed.
 
 (** Neighborhood version of the above *)
 Lemma del_edges_opn A x z : 
-  z \in N(del_edges A;x) = (z \in N(G;x)) && ~~ ([set x; z] \subset A).
+  (z \in N(del_edges A;x)) = (z \in N(G;x)) && ~~ ([set x; z] \subset A).
 Proof. by rewrite !inE -in_edges mem_del_edges in_edges. Qed.
 
 Lemma del_edges_sub A : E(del_edges A) \subset E(G).

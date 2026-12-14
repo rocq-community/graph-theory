@@ -65,7 +65,7 @@ rewrite (n_compD (mem p)) [RHS]/= -/p -add1n; congr(_ + _).
   by move=> z; rewrite -[RHS]Hp inE /= andb_idl//; exact: sub_p.
 - rewrite -IH.
   + apply: eq_n_comp_r => z; rewrite mem_filter !inE.
-    have [//|zNp/=] := boolP (z \in p); rewrite (_ : z == y = false) //.
+    have [//|zNp/=] := boolP (z \in p); rewrite (_ : (z == y) = false) //.
     by apply: contraNF zNp => /eqP->. 
   + by apply: leq_trans Hm; rewrite size_filter /= ltnS count_size.
   + rewrite /= ltnS in leq_s_n. apply: leq_trans leq_s_n. 
@@ -291,6 +291,3 @@ Proof.
 move=> smallG no_isoG.
 exact: subgraph_plane_embedding (sub_Kn smallG) no_isoG K4_plane_emb.
 Qed.
-
-
-

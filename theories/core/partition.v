@@ -44,7 +44,7 @@ Section partition.
 Variable (T : finType) (P : {set {set T}}) (D : {set T}).
 Implicit Types (A B S : {set T}).
 
-Lemma partition0 : partition P D -> set0 \in P = false.
+Lemma partition0 : partition P D -> (set0 \in P) = false.
 Proof. case/and3P => _ _. by apply: contraNF. Qed.
 
 Lemma partition_neq0 B : partition P D -> B \in P -> B != set0.

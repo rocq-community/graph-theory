@@ -11,7 +11,7 @@ Open Scope fset_scope.
 
 
 
-Lemma fsval_eqF (T:choiceType) (E : {fset T}) (e : E) x : x \notin E -> val e == x = false.
+Lemma fsval_eqF (T:choiceType) (E : {fset T}) (e : E) x : x \notin E -> (val e == x) = false.
 Proof. apply: contraNF => /eqP <-. exact: fsvalP. Qed.
 
 Lemma fsetDDD (T : choiceType) (A B C : {fset T}) : A `\` B `\` (C `\` B) = A `\` (B `|` C).
@@ -64,7 +64,7 @@ Lemma imfset0 (aT rT : choiceType) (f : aT -> rT) : [fset f x | x in fset0] = fs
 Proof. apply/fsetP => z. rewrite inE. apply: contraTF isT. by case/imfsetP. Qed.
 
 Lemma in_fsep (T : choiceType) (A : {fset T}) (P : pred T) (y : T) : 
-  y \in [fset x | x in A & P x] = (y \in A) && (P y).
+  (y \in [fset x | x in A & P x]) = (y \in A) && (P y).
 Proof. 
   apply/imfsetP/andP => /= [[x]|[H1 H2]]; first by rewrite inE => /andP[H1 H2] ->.
   exists y => //. by rewrite inE H1.

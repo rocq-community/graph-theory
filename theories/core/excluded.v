@@ -33,7 +33,7 @@ Lemma unused_add_edge_connect_r (A : {pred G}) :
   y \notin A -> subrel (restrict A (@sedge G')) (restrict A (@sedge G)).
 Proof.
 move=> yNA u v /=; rewrite -!andbA => /and3P [uA vA].
-gen have H,-> : u uA / u == y = false; first by apply:contraTF uA => /eqP->.
+gen have H,-> : u uA / (u == y) = false; first by apply:contraTF uA => /eqP->.
 by rewrite (H v) // !andbF !orbF uA vA.
 Qed.
 
@@ -41,7 +41,7 @@ Lemma unused_rmap_add_edge_r (M : sgraph) (phi : M -> {set G'}) :
   (forall i, y \notin phi i) -> minor_rmap phi -> @minor_rmap G M phi.
 Proof.
 move => y_unused [P1 P2 P3 P4].
-have Y u i : u \in phi i -> u == y = false by apply: contraTF => /eqP ->.
+have Y u i : u \in phi i -> (u == y) = false by apply: contraTF => /eqP ->.
 split => //; last by move => i j ij; apply: neighbor_del_edge2 (P4 i j ij).
 move => i u v u_pi v_pi; have:= P2 i u v u_pi v_pi.
 exact/connect_mono/unused_add_edge_connect_r/y_unused.
@@ -124,7 +124,7 @@ rewrite /g; split.
     by rewrite neighborC; apply: W; rewrite // sgP.
   rewrite !updateE 1?eq_sym ?sg_edgeNeq //.
   have/neighborP[u[v [u_phi_i v_phi_k]]] := P4 _ _ jk.
-  have dis_ij w w' : w \in phi i -> w' \in phi k -> w' == w = false.
+  have dis_ij w w' : w \in phi i -> w' \in phi k -> (w' == w) = false.
   { move => A B. apply: contraTF jk => /eqP ?; subst w'.
     by rewrite (rmap_disjE rmap_phi A B) sgP. }
   rewrite /edge_rel/= (dis_ij _ _ y_phi_i v_phi_k) !andbF.

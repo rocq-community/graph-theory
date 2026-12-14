@@ -236,7 +236,7 @@ Proof.
   by rewrite !nodesE -val_eqE /= eqseq_cons eqxx.
 Qed.
 
-Lemma mem_path x y (p : Path x y) u : u \in p = (u \in nodes p).
+Lemma mem_path x y (p : Path x y) u : (u \in p) = (u \in nodes p).
 Proof. by rewrite in_collective. Qed.
 
 Section Fixed.
@@ -260,7 +260,7 @@ Proof. move => u. rewrite mem_path nodesE. exact: mem_tail. Qed.
 Lemma mem_pcat u :  (u \in pcat p q) = (u \in p) || (u \in q).
 Proof. 
   rewrite mem_pcatT. case A: (u \in p) => //=. 
-  rewrite mem_path !nodesE inE (_ : u == y = false) //. 
+  rewrite mem_path !nodesE inE (_ : (u == y) = false) //. 
   apply: contraFF A => /eqP->. exact: path_end. 
 Qed.
 
@@ -306,7 +306,7 @@ Proof. by rewrite pathp_cons xy pathpxx. Qed.
 Definition edgep x y (xy : x -- y) := Build_Path (edgep_proof xy).
 
 Lemma mem_edgep x y z (xy : x -- y) :
-  z \in edgep xy = (z == x) || (z == y).
+  (z \in edgep xy) = (z == x) || (z == y).
 Proof. by rewrite mem_path nodesE !inE. Qed.
 
 Lemma mem_pcat_edgeL x y z (xy : x -- y) (p : Path y z) u : 
@@ -1187,10 +1187,10 @@ Implicit Types (u v : G).
 Lemma dominates_refl : reflexive (@dominates G). 
 Proof. by move => x; rewrite /dominates eqxx. Qed.
 
-Lemma in_opn u v : u \in N(v) = (v -- u).
+Lemma in_opn u v : (u \in N(v)) = (v -- u).
 Proof. by rewrite /open_neigh in_set. Qed.
 
-Lemma in_cln u v : u \in N[v] = (v -*- u). 
+Lemma in_cln u v : (u \in N[v]) = (v -*- u). 
 Proof. by rewrite /closed_neigh in_setU1 eq_sym in_opn. Qed.
 
 Lemma opns0 : NS(G;set0) = set0. 

@@ -59,7 +59,7 @@ Lemma minor_map_rmap (G H : sgraph) (phi : H -> {set G}) :
 Proof.
   set phi' := (fun x => _).
   case => P1 P2 P3 P4. 
-  have phiP x x0 : x0 \in phi x = (phi' x0 == Some x).
+  have phiP x x0 : (x0 \in phi x) = (phi' x0 == Some x).
   { rewrite /phi'. case: pickP => [x' Hx'|]; last by move->. 
     rewrite Some_eqE. apply/idP/eqP => [|<-//]. 
     apply: contraTeq => /P3 D. by rewrite (disjointFr D Hx'). }
