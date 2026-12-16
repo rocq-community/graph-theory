@@ -106,6 +106,8 @@ This project contains:
   - 2pdom axioms are complete w.r.t. graph isomorphism for connected 2p graphs.
 - a proof of Wagner's theorem (planarity of K5 and K3,3 graphs) based on combinatorial hypermaps
 - the converse of Wagner's theorem: plane embeddings are closed under minors
+- Euler's formula for plane graphs: |E| <= 3n - 6,
+  minimum degree at most 5, 6-colorability
 - two proofs of the weak perfect graph theorem (WPGT):
   - one proof based on Lovasz's replication lemma
   - one proof based on a matrix rank argument

@@ -67,6 +67,7 @@ digraph dependencies {
 		"K4plane";
 		"wagner";
 		"plane_minor";
+		"plane_euler";
 	}
 	subgraph {
 		rank="same";
