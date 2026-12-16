@@ -91,6 +91,7 @@ This project contains:
 - a general purpose Coq library about graph theory:
   - directed graphs, simple graphs, multigraphs
   - paths, trees, forests, isomorphism, connected components, etc.
+  - degrees: minimum and maximum degree, handshake lemma
   - minors and tree decompositions
   - Menger's theorem and some of its corollaries (Hall's marriage theorem and König's theorem)
   - the excluded-minor characterisation of treewidth at most two graphs (as those excluding K4 as a minor)
