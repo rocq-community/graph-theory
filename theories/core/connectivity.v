@@ -371,6 +371,42 @@ Qed.
 End SeparatorConnector.
 Arguments separatesP {G x y U}.
 
+(** ** Separators after deleting an edge *)
+
+Section DelEdgeSeparates.
+Variable (G : diGraph).
+Implicit Types (x y z : G) (S : {set G}).
+
+(** If [S] separates [x] from [y] and [z] is not in [S], then [S] separates
+[x] from [z] or [z] from [y]. *)
+Lemma separates_case x y z S :
+  separates x y S -> z \notin S -> separates x z S \/ separates z y S.
+Proof.
+move=> [xS yS sepS] zS.
+have [/separatesP|] := boolP (separatesb x z S); first by left.
+rewrite /separatesb xS zS /= negb_forall => /existsP [p /exists_inPn pS].
+right; split => // q; have [u] := sepS (pcat p q).
+by rewrite mem_pcat => /orP [/pS/negP|]; [|exists u].
+Qed.
+
+(** If [S] separates [x] from [y] once the edge [ab] is deleted, then adding
+to [S] an end [c] of [ab], other than [x] and [y], separates them in [G]. *)
+Lemma del_edge_separates a b c x y S : c \in [set a; b] -> x != c -> y != c ->
+  separates (x : del_edge a b) y S -> separates x y (c |: S).
+Proof.
+move=> cab xDc yDc [xS yS sepS]; apply: separatesI.
+split; rewrite ?in_setU1 ?negb_or ?xDc ?yDc // => p Ip.
+case: (del_edge_path_case a b Ip) => [[p1] [p2] [Ep _ _]|[p1] Ep].
+- exists c; rewrite ?setU11 // mem_path Ep mem_cat.
+  case/set2P: cab => ->; rewrite -!(@mem_path (del_edge a b)).
+  + by rewrite path_end.
+  + by rewrite path_begin orbT.
+- have [u up uS] := sepS p1; exists u; last by rewrite in_setU1 uS orbT.
+  by rewrite mem_path Ep -(@mem_path (del_edge a b)).
+Qed.
+
+End DelEdgeSeparates.
+
 Section VSeparator.
 Variable (G : sgraph).
 Implicit Types (x y z u v : G) (S U V : {set G}).
@@ -849,10 +885,20 @@ Qed.
 (** *** Vertex version *)
 
 
+(** [k.-independent_paths x y]: there are [k] pairwise independent paths
+from [x] to [y]. *)
+Definition independent_paths (G : diGraph) k (x y : G) :=
+  exists p : 'I_k -> IPath x y, forall i j, i != j -> independent (p i) (p j).
+
+Notation "k .-independent_paths" := (independent_paths k)
+  (at level 2, format "k .-independent_paths") : type_scope.
+
+(** Menger's theorem: if [x] and [y] are distinct and not adjacent and every
+[xy]-separator has at least [s] vertices, there are [s] independent paths. *)
 Corollary theta (G : diGraph) (x y : G) s :
   ~~ x -- y -> x != y ->
   (forall S, separates x y S -> s <= #|S|) -> 
-  exists p : 'I_s -> IPath x y, forall i j : 'I_s, i != j -> independent (p i) (p j).
+  s.-independent_paths x y.
 Proof.
   move => xNy xDy min_s. 
   pose G' := digraph.induced (~: [set x;y]).

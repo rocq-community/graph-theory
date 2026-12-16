@@ -22,6 +22,7 @@ sgraph.v
 degree.v
 helly.v
 connectivity.v
+connectivity_number.v
 treewidth.v
 minor.v
 excluded.v
