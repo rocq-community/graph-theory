@@ -27,6 +27,7 @@ excluded.v
 checkpoint.v
 cp_minor.v
 smerge.v #(ITP 21)
+treewidth_number.v
 structures.v
 mgraph.v
 pttdom.v

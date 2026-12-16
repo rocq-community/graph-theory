@@ -118,6 +118,84 @@ move: u v => [u uDy] [v vDy] /= uDx vDx.
 by rewrite [RHS]/edge_rel/= (negbTE uDx) (negbTE vDx).
 Qed.
 
+(** Homomorphisms keep connections inside a set *)
+Lemma hom_s_connect (G1 G2 : sgraph) (h : G1 -> G2) (A : pred G1)
+  (A' : pred G2) a b :
+  hom_s h -> {in A, forall z, h z \in A'} ->
+  connect (restrict A sedge) a b -> connect (restrict A' sedge) (h a) (h b).
+Proof.
+move=> hom_h hA conn.
+apply: (connect_sub (e := connect (restrict A' sedge))) => //.
+apply: homo_connect conn => u v; rewrite /= -andbA => /and3P[uA vA uv].
+have [->|huv] := eqVneq (h u) (h v); first exact: connect0.
+by apply: connect1; rewrite /= !hA // hom_h.
+Qed.
+
+(** ** Projection onto [smerge2 G x y] *)
+
+Section SMerge2Proj.
+Variables (G : sgraph) (x y : G) (xDy : x != y).
+Local Notation G' := (smerge2 G x y).
+
+(** [smerge2_proj] sends [y] to [x] and keeps the other vertices *)
+Definition smerge2_proj (z : G) : G' := insubd (Sub x xDy : G') z.
+
+Lemma smerge2_projE z : val (smerge2_proj z) = if z == y then x else z.
+Proof. by rewrite val_insubd; case: eqVneq. Qed.
+
+Lemma smerge2_projK (u : G') : smerge2_proj (val u) = u.
+Proof. exact: valKd. Qed.
+
+Lemma smerge2_proj_eq a b :
+  (smerge2_proj a == smerge2_proj b) =
+  (a == b) || (a \in [set x; y]) && (b \in [set x; y]).
+Proof.
+rewrite -val_eqE !smerge2_projE !inE.
+case: (eqVneq a y) => [->|aDy]; case: (eqVneq b y) => [->|bDy] //=.
+- by rewrite !eqxx.
+- by rewrite (negbTE aDy) !orbF orbT andbT.
+- by case: (eqVneq a x) => [->|aDx] /=; rewrite ?orbF 1?eq_sym ?orbb ?andbF.
+Qed.
+
+Lemma smerge2_proj_hom : hom_s smerge2_proj.
+Proof.
+move=> a b ab; rewrite -val_eqE /edge_rel/= !smerge2_projE.
+case: (eqVneq a y) ab => [->|aDy] ab.
+  have bDy : b != y by rewrite eq_sym (sg_edgeNeq ab).
+  rewrite (negbTE bDy) eqxx /= => xDb.
+  by rewrite eq_sym xDb [b -- y]sg_sym ab orbT.
+case: (eqVneq b y) ab => [->|bDy] ab /=.
+  by rewrite eqxx /= => ->; rewrite ab orbT.
+move=> _; exact: (@smerge2_edge G x y (Sub a aDy) (Sub b bDy) ab).
+Qed.
+
+Lemma smerge2_proj_edge (u v : G') : u -- v ->
+  exists a b, [/\ smerge2_proj a = u, smerge2_proj b = v & a -- b].
+Proof.
+have projx (w : G') : val w = x -> smerge2_proj x = w /\ smerge2_proj y = w.
+  by move=> wx; split; apply: val_inj; rewrite smerge2_projE ?if_same ?eqxx.
+rewrite /edge_rel/=.
+case: (eqVneq (val u) x) => [ux|uDx]; case: (eqVneq (val v) x) => [vx|vDx] /=.
+- by rewrite ux vx sgP.
+- have [hx hy] := projx u ux.
+  by case/orP => vxy; [exists x|exists y]; exists (val v);
+    rewrite ?hx ?hy smerge2_projK sg_sym.
+- have [hx hy] := projx v vx.
+  by case/orP => uxy; [exists (val u), x|exists (val u), y];
+    rewrite ?hx ?hy smerge2_projK.
+- by move=> uv; exists (val u), (val v); rewrite !smerge2_projK.
+Qed.
+
+(** The projection keeps connections inside a set *)
+Lemma smerge2_proj_connect (A : pred G) (A' : pred G') (u v : G') :
+  {in A, forall z, smerge2_proj z \in A'} ->
+  connect (restrict A sedge) (val u) (val v) -> connect (restrict A' sedge) u v.
+Proof.
+by move=> hA /(hom_s_connect smerge2_proj_hom hA); rewrite !smerge2_projK.
+Qed.
+
+End SMerge2Proj.
+
 (* not used, but it probably should by *)
 Lemma smerge2_neighbor (G : sgraph) (x y : G) (xDy : x != y) : 
   val @: N(Sub x xDy : smerge2 G x y) = (N(x) :|: N(y)) :\: [set x;y]. 

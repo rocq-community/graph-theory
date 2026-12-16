@@ -92,6 +92,7 @@ This project contains:
   - directed graphs, simple graphs, multigraphs
   - paths, trees, forests, isomorphism, connected components, etc.
   - minors and tree decompositions
+  - treewidth as a number: minor-monotone, small values (forests, K3, K4, Kn)
   - Menger's theorem and some of its corollaries (Hall's marriage theorem and König's theorem)
   - the excluded-minor characterisation of treewidth at most two graphs (as those excluding K4 as a minor)
 - soundness and completeness of an axiomatization of isomorphism of two-pointed treewidth-two (`2p`) multigraphs:
