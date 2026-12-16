@@ -21,6 +21,7 @@ digraph.v
 sgraph.v
 degree.v
 distance.v
+bipartite.v
 helly.v
 connectivity.v
 treewidth.v

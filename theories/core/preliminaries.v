@@ -709,6 +709,55 @@ Proof. move => Py zF. by apply/bigcupP; exists y; rewrite ?yA. Qed.
 Arguments mem_bigcup [T1 T2 F P z] y _ _.
 
 
+Section OddCycle.
+Variables (T : eqType) (e : rel T).
+
+(** A closed walk through [x] twice splits into two closed walks at [x]. *)
+Lemma cycle_split x s1 s2 :
+  cycle e (x :: s1 ++ x :: s2) = cycle e (x :: s1) && cycle e (x :: s2).
+Proof. by rewrite /= rcons_cat cat_path /= !rcons_path andbA. Qed.
+
+(** A closed walk with a repeated vertex is, up to rotation, a closed walk
+[x :: s1 ++ x :: s2] of the same length. *)
+Lemma not_uniq_cycle s : ~~ uniq s ->
+  exists x s1 s2,
+    cycle e s = cycle e (x :: s1 ++ x :: s2) /\ size s = (size s1 + size s2).+2.
+Proof.
+case: s => // y s /(uniqPn y) [i [j [lt_ij lt_js Eij]]].
+have lt_is : i < size (y :: s) by exact: ltn_trans lt_js.
+set t := y :: s in lt_is lt_js Eij *.
+have x_in : nth y t i \in drop i.+1 t ++ take i t.
+  rewrite mem_cat Eij -(subnKC lt_ij) -nth_drop mem_nth //.
+  by rewrite size_drop ltn_sub2r // (leq_ltn_trans lt_ij).
+have [s1 [s2 E]] :
+    exists s1 s2, drop i.+1 t ++ take i t = s1 ++ nth y t i :: s2.
+  by case/splitPr: x_in => s1 s2; exists s1, s2.
+exists (nth y t i), s1, s2; split.
+- by rewrite -E -cat_cons -drop_nth // cycle_catC cat_take_drop.
+- have := congr1 size E; rewrite !size_cat /= size_drop size_take lt_is.
+  by rewrite subnK // addnS => <-.
+Qed.
+
+(** A closed walk ([cycle]) of odd length contains a cycle without repeated
+vertices ([ucycle]) of odd length. *)
+Lemma odd_cycle_ucycle s : cycle e s -> odd (size s) ->
+  exists2 s', ucycle e s' & odd (size s').
+Proof.
+have [n] := ubnP (size s); elim: n s => // n IH s /ltnSE le_sn cyc_s odd_s.
+have [Us|/not_uniq_cycle [x [s1 [s2 [E Es]]]]] := boolP (uniq s).
+  by exists s; rewrite /ucycle ?cyc_s.
+rewrite E cycle_split in cyc_s; case/andP: cyc_s => cyc1 cyc2.
+rewrite Es /= addnC oddD negbK in odd_s.
+have [odd1|odd2] : odd (size (x :: s1)) \/ odd (size (x :: s2)).
+  rewrite /=; case: (odd (size s1)) (odd (size s2)) odd_s => -[] //= _;
+  by [left | right].
+- by apply: IH odd1 => //; apply: leq_trans le_sn; rewrite Es /= !ltnS leq_addr.
+- by apply: IH odd2 => //; apply: leq_trans le_sn; rewrite Es /= !ltnS leq_addl.
+Qed.
+
+End OddCycle.
+
+
 (** *** Reflexive Transitive Closure *)
 
 Lemma connectUP (T : finType) (e : rel T) (x y : T) :
