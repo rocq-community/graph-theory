@@ -62,6 +62,9 @@ theories/core/partition.v
 theories/core/coloring.v
 theories/core/wpgt.v
 
+## Euler's theorem for multigraphs
+theories/core/euler.v
+
 ## Kuratowski's/Wagner's theorem (ITP 21)
 theories/planar/hmap_ops.v
 theories/planar/hcycle.v
