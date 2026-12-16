@@ -49,4 +49,5 @@ extraction_top.v
 dom.v
 partition.v
 coloring.v
+degeneracy.v
 wpgt.v

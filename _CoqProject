@@ -62,6 +62,7 @@ theories/core/dom.v
 ## Graph Coloring
 theories/core/partition.v
 theories/core/coloring.v
+theories/core/degeneracy.v
 theories/core/wpgt.v
 
 ## Kuratowski's/Wagner's theorem (ITP 21)
