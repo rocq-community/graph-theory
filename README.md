@@ -91,6 +91,7 @@ This project contains:
 - a general purpose Coq library about graph theory:
   - directed graphs, simple graphs, multigraphs
   - paths, trees, forests, isomorphism, connected components, etc.
+  - trees and forests: edge counts, spanning trees, leaves
   - degrees: minimum and maximum degree, handshake lemma
   - distance and diameter
   - minors and tree decompositions

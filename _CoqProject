@@ -30,6 +30,7 @@ theories/core/helly.v
 theories/core/connectivity.v
 theories/core/treewidth.v
 theories/core/minor.v
+theories/core/forest.v
 theories/core/excluded.v
 theories/core/checkpoint.v
 theories/core/cp_minor.v

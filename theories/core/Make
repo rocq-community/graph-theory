@@ -25,6 +25,7 @@ helly.v
 connectivity.v
 treewidth.v
 minor.v
+forest.v
 excluded.v
 checkpoint.v
 cp_minor.v
