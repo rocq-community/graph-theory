@@ -1132,6 +1132,25 @@ Notation "''K_' n" := (complete n)
 Definition C3 := 'K_3.
 Definition K4 := 'K_4.
 
+(** Adjacency on ['I_n]: distinct vertices that are consecutive modulo [n]. *)
+Definition cycle_rel n :=
+  [rel x y : 'I_n | (x != y) && ((x.+1 %% n == y) || (y.+1 %% n == x))].
+
+(** The relation [cycle_rel n] is symmetric. *)
+Lemma cycle_sym n : symmetric (@cycle_rel n).
+Proof. by move=> x y; rewrite /= eq_sym orbC. Qed.
+
+(** The relation [cycle_rel n] is irreflexive. *)
+Lemma cycle_irrefl n : irreflexive (@cycle_rel n).
+Proof. by move=> x; rewrite /= eqxx. Qed.
+
+(** The cycle on the vertices ['I_n] (a cycle for [n >= 3]). *)
+Definition cycle_graph n := SGraph (@cycle_sym n) (@cycle_irrefl n).
+
+(** The cycle [cycle_graph n] has [n] vertices. *)
+Lemma card_cycle_graph n : #|cycle_graph n| = n.
+Proof. exact: card_ord. Qed.
+
 Lemma diso_Kn (G : sgraph) : (forall x y : G, x != y -> x -- y) -> diso G 'K_#|G|.
 Proof.
 move => completeG; apply: (@Diso G 'K_#|G| bij_ord).
