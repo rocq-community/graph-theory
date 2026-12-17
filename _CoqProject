@@ -33,6 +33,7 @@ theories/core/excluded.v
 theories/core/checkpoint.v
 theories/core/cp_minor.v
 theories/core/smerge.v #(ITP 21)
+theories/core/treewidth_number.v
 
 ## soundness and completeness for 2pdom (CPP20)
 theories/core/structures.v
