@@ -259,6 +259,41 @@ move => ?. elim/big_ind2 : _ => // y1 y2 x1 x2 A B.
 by rewrite geq_max !leq_max A B orbT.
 Qed.
 
+(* [minn]/[leq] instance of [Order.TTheory.bigmin_le_cond] (order.v), reproved
+   here so that the library does not depend on mathcomp order. *)
+Lemma geq_bigminn_cond (I : finType) (P : pred I) (F : I -> nat) n i :
+  P i -> \big[minn/n]_(j | P j) F j <= F i.
+Proof.
+move=> Pi; elim: (index_enum I) (mem_index_enum i) => //= j s IH.
+rewrite big_cons inE => /predU1P[<-|/IH]; first by rewrite Pi geq_minl.
+by case: ifP => // _; apply: leq_trans; exact: geq_minr.
+Qed.
+
+(* [minn]/[leq] version of [Order.TTheory.eq_bigmin] (order.v), with a weaker
+   premise: only the witness [i] needs [F i <= n], not every [F j]. *)
+Lemma eq_bigminn_cond (I : finType) (P : pred I) (F : I -> nat) n i :
+  P i -> F i <= n -> {j | j \in P & \big[minn/n]_(k | P k) F k = F j}.
+Proof.
+move=> Pi Fi_n; case: (arg_minnP F Pi) => j Pj min_j.
+exists j; rewrite ?unfold_in //; apply/eqP; rewrite eqn_leq geq_bigminn_cond //=.
+elim/big_ind: _ => [|m1 m2|k Pk]; last exact: min_j.
+- exact: leq_trans (min_j _ Pi) Fi_n.
+- by rewrite leq_min => -> ->.
+Qed.
+
+(* [nat] instance of [Order.TTheory.bigmin_le_id] (order.v). *)
+Lemma bigminn_le_id (I : finType) (P : pred I) (F : I -> nat) n :
+  \big[minn/n]_(i | P i) F i <= n.
+Proof. by elim/big_rec: _ => // i m _; rewrite geq_min orbC => ->. Qed.
+
+Lemma odd_card_odd (T : finType) (F : T -> nat) :
+  odd #|[set x | odd (F x)]| = odd (\sum_(x in T) F x).
+Proof.
+rewrite -sum1_card big_mkcond /=.
+elim/big_ind2: _ => // [m1 m2 n1 n2 E1 E2|x _]; first by rewrite !oddD E1 E2.
+by rewrite inE; case: ifP.
+Qed.
+
 Lemma set1_inj (T : finType) : injective (@set1 T).
 Proof. move => x y /setP /(_ y). by rewrite !inE eqxx => /eqP. Qed.
 

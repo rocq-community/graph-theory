@@ -24,6 +24,7 @@ theories/core/arc.v
 ## general purpose graph library (JAR19)
 theories/core/digraph.v
 theories/core/sgraph.v
+theories/core/degree.v
 theories/core/helly.v
 theories/core/connectivity.v
 theories/core/treewidth.v
