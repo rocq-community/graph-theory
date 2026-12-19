@@ -170,6 +170,136 @@ Arguments consistentTT [Lv Le] G.
 
 Arguments edges_at [Lv Le G] x, [Lv Le] G x.
 
+(** ** Degrees and walks in multigraphs
+
+Edges are used in both directions, and a loop counts twice in the
+degree [mdeg]. *)
+
+Section Degrees.
+Variables (Lv Le : Type) (G : graph Lv Le).
+Implicit Types (x y z : G) (e : edge G) (w : seq (edge G)).
+
+(** [ends_at x e] is the number of ends of [e] at [x] (2 for a loop). *)
+Definition ends_at x e := \sum_(b : bool) (endpoint b e == x).
+
+(** [mdeg x] is the degree of [x], loops counting twice. *)
+Definition mdeg x := \sum_(e : edge G) ends_at x e.
+
+(** [ends_at x e] can be computed starting from either end [b] of [e]. *)
+Lemma ends_atE b e x :
+  ends_at x e = (endpoint b e == x) + (endpoint (~~ b) e == x).
+Proof. by rewrite /ends_at big_bool; case: b => //; rewrite addnC. Qed.
+
+(** An edge has an end at [x] iff it is incident to [x]. *)
+Lemma ends_at_gt0 x e : (0 < ends_at x e) = incident x e.
+Proof.
+rewrite /ends_at big_bool addn_gt0 !lt0b.
+apply/orP/existsP => [[]|[[] ->]];
+  by [exists true | exists false | right | left].
+Qed.
+
+(** An edge not incident to [x] has no end at [x]. *)
+Lemma ends_at_eq0 x e : ~~ incident x e -> ends_at x e = 0.
+Proof. by rewrite -ends_at_gt0 lt0n negbK => /eqP. Qed.
+
+(** The degrees sum to twice the number of edges. *)
+Lemma sum_mdeg : \sum_(x in G) mdeg x = 2 * #|edge G|.
+Proof.
+have s1 y : \sum_(x in G) (y == x) = 1.
+  rewrite (bigop.bigD1 y) //= eqxx big1 // => x.
+  by rewrite eq_sym => /negbTE->.
+rewrite exchange_big -sum1_card big_distrr /=; apply: eq_bigr => e _.
+by rewrite exchange_big /= big_bool muln1 !s1.
+Qed.
+
+(** The number of vertices of odd degree is even. *)
+Lemma even_card_odd_mdeg : ~~ odd #|[set x | odd (mdeg x)]|.
+Proof. by rewrite odd_card_odd sum_mdeg mul2n odd_double. Qed.
+
+(** ** Undirected walks *)
+
+(** [uwalk x y w]: [w] is a walk from [x] to [y], each edge being used
+in either direction. *)
+Fixpoint uwalk x y w :=
+  if w is e :: w' then
+    [exists b, (endpoint b e == x) && uwalk (endpoint (~~ b) e) y w']
+  else x == y.
+
+(** Walks from [x] to [y] and from [y] to [z] concatenate into a walk
+from [x] to [z]. *)
+Lemma uwalk_cat x y z w1 w2 :
+  uwalk x y w1 -> uwalk y z w2 -> uwalk x z (w1 ++ w2).
+Proof.
+elim: w1 x => [x /eqP-> //|e w1 IH x /= /existsP[b /andP[ebx w1W]] w2W].
+by apply/existsP; exists b; rewrite ebx (IH _ w1W).
+Qed.
+
+(** A single edge is a walk from one of its ends to the other. *)
+Lemma uwalk1 b e : uwalk (endpoint b e) (endpoint (~~ b) e) [:: e].
+Proof. by apply/existsP; exists b; rewrite !eqxx. Qed.
+
+(** The reverse of a walk from [x] to [y] is a walk from [y] to [x]. *)
+Lemma uwalk_rev x y w : uwalk x y w -> uwalk y x (rev w).
+Proof.
+elim: w x => [x /eqP->|e w IH x /existsP[b /andP[/eqP<- wW]]].
+  exact: eqxx.
+rewrite rev_cons -cats1 (uwalk_cat (IH _ wW)) //.
+by have := uwalk1 (~~ b) e; rewrite negbK.
+Qed.
+
+(** On a walk from [x] to [y], the number of edge ends at [z] is odd iff
+[z] is exactly one of [x] and [y]. *)
+Lemma uwalk_odd x y w z :
+  uwalk x y w -> odd (\sum_(e <- w) ends_at z e) = (x == z) (+) (y == z).
+Proof.
+elim: w x => [x /eqP-> | e w IH x /existsP[b /andP[/eqP<- /IH]]].
+  by rewrite big_nil addbb.
+by rewrite big_cons oddD (ends_atE b) oddD !oddb => ->; rewrite -addbA addKb.
+Qed.
+
+(** A walk from [x] to [y] that visits [v] splits into walks from [x]
+to [v] and from [v] to [y]. *)
+Lemma uwalk_split x y v w : uwalk x y w -> (x == v) || has (incident v) w ->
+  exists w1 w2, [/\ w = w1 ++ w2, uwalk x v w1 & uwalk v y w2].
+Proof.
+elim: w x => [x /eqP-> /=|e w IH x /= /existsP[b /andP[ebx wW]]].
+  by rewrite orbF => /eqP->; exists [::], [::]; rewrite /= eqxx.
+have [<- _|xNv /= vw] := eqVneq x v.
+  exists [::], (e :: w); split; rewrite /= ?eqxx //.
+  by apply/existsP; exists b; rewrite ebx.
+have {}vw : (endpoint (~~ b) e == v) || has (incident v) w.
+  case/orP: vw => [/existsP[b' /eqP ev]|->]; last by rewrite orbT.
+  have [bb|bNb] := eqVneq b' b.
+    by move: xNv; rewrite -ev bb (eqP ebx) eqxx.
+  have -> : ~~ b = b' by move: (b) (b') bNb => [] [].
+  by rewrite ev eqxx.
+have [w1 [w2 [-> W1 W2]]] := IH _ wW vw.
+by exists (e :: w1), w2; split=> //; apply/existsP; exists b; rewrite ebx.
+Qed.
+
+(** A walk from inside [S] to outside [S] has an edge from [S] to
+outside [S]. *)
+Lemma uwalk_cross (S : pred G) x y w : uwalk x y w -> x \in S -> y \notin S ->
+  exists e b, [/\ e \in w, endpoint b e \in S & endpoint (~~ b) e \notin S].
+Proof.
+elim: w x => [x /eqP-> ->//|e w IH x /= /existsP[b /andP[/eqP<- wW]] eS yS].
+case: (boolP (endpoint (~~ b) e \in S)) => [/IH|eNS].
+  by case/(_ wW yS) => f [b' [fw fS fNS]]; exists f, b'; rewrite inE fw orbT.
+by exists e, b; rewrite inE eqxx.
+Qed.
+
+(** For [w] duplicate-free within [P], the ends at [z] of the edges of
+[P] are those of [w] plus those of the other edges of [P]. *)
+Lemma sum_ends_uniq (P : pred (edge G)) w z : uniq w -> {subset w <= P} ->
+  \sum_(e | P e) ends_at z e =
+  \sum_(e <- w) ends_at z e + \sum_(e | P e && (e \notin w)) ends_at z e.
+Proof.
+move=> wU wP; rewrite (bigop.bigID (mem w)) /= big_uniq //; congr (_ + _).
+by apply: eq_bigl => e; rewrite andb_idl // => /wP.
+Qed.
+
+End Degrees.
+
 Declare Scope graph_scope.
 Bind Scope graph_scope with graph.
 Delimit Scope graph_scope with G.

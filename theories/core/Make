@@ -45,6 +45,7 @@ extraction_def.v
 extraction_iso.v
 extraction_top.v
 dom.v
+euler.v
 partition.v
 coloring.v
 wpgt.v
