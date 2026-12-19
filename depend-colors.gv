@@ -18,6 +18,7 @@ digraph dependencies {
 		"sgraph";
 		"helly";
 		"treewidth";
+		"bipartite";
 		"minor";
 		"connectivity";
 		"excluded";
@@ -25,6 +26,9 @@ digraph dependencies {
 		"dom";
 		 "coloring";
 		 "wpgt";
+		"degree";
+		"treewidth_number";
+		"distance";
 	}
 	subgraph { # 2p algebra of multigraphs (JAR19 generalised in CPP20)
 		node [style=filled; color="magenta3"];

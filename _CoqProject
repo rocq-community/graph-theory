@@ -25,6 +25,8 @@ theories/core/arc.v
 theories/core/digraph.v
 theories/core/sgraph.v
 theories/core/degree.v
+theories/core/distance.v
+theories/core/bipartite.v
 theories/core/helly.v
 theories/core/connectivity.v
 theories/core/treewidth.v
