@@ -96,6 +96,7 @@ This project contains:
   - treewidth as a number: minor-monotone, small values (forests, K3, K4, Kn)
   - Menger's theorem and some of its corollaries (Hall's marriage theorem and König's theorem)
   - the excluded-minor characterisation of treewidth at most two graphs (as those excluding K4 as a minor)
+  - Ramsey's, Turán's and Mantel's theorems
 - soundness and completeness of an axiomatization of isomorphism of two-pointed treewidth-two (`2p`) multigraphs:
   - isomorphisms up to label-equivalence and edge-flipping for multigraphs
   - 2p graphs form a 2p algebra and thus also a 2pdom algebra
