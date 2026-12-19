@@ -60,6 +60,7 @@ digraph dependencies {
 		"embedding";
 		"K4plane";
 		"wagner";
+		"plane_minor";
 	}
 	subgraph {
 		rank="same";
