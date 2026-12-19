@@ -142,20 +142,28 @@ documentation: |-
   - a general purpose Coq library about graph theory:
     - directed graphs, simple graphs, multigraphs
     - paths, trees, forests, isomorphism, connected components, etc.
+    - trees and forests: edge counts, spanning trees, leaves
     - degrees: minimum and maximum degree, handshake lemma
+    - distance and diameter
     - minors and tree decompositions
     - treewidth as a number: minor-monotone, small values (forests, K3, K4, Kn)
     - Menger's theorem and some of its corollaries (Hall's marriage theorem and König's theorem)
     - the excluded-minor characterisation of treewidth at most two graphs (as those excluding K4 as a minor)
+    - Ramsey's, Turán's and Mantel's theorems
   - soundness and completeness of an axiomatization of isomorphism of two-pointed treewidth-two (`2p`) multigraphs:
     - isomorphisms up to label-equivalence and edge-flipping for multigraphs
     - 2p graphs form a 2p algebra and thus also a 2pdom algebra
     - every K4-free graph can be represented by a 2p-term
     - 2pdom axioms are complete w.r.t. graph isomorphism for connected 2p graphs.
   - a proof of Wagner's theorem (planarity of K5 and K3,3 graphs) based on combinatorial hypermaps
+  - the converse of Wagner's theorem: plane embeddings are closed under minors
+  - Euler's formula for plane graphs: |E| <= 3n - 6,
+    minimum degree at most 5, 6-colorability
   - two proofs of the weak perfect graph theorem (WPGT):
     - one proof based on Lovasz's replication lemma
     - one proof based on a matrix rank argument
+  - greedy colorings: χ(G) <= Δ(G)+1, χ(G) <= treewidth+1,
+    graphs without K4 minor are 3-colorable
 
   Additional information on the contents of individual files is available at the [project website](https://perso.ens-lyon.fr/damien.pous/covece/graphs/).
 ---

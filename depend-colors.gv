@@ -22,9 +22,15 @@ digraph dependencies {
 		"connectivity";
 		"excluded";
 		"checkpoint";
+		"ramsey";
 		"dom";
 		 "coloring";
 		 "wpgt";
+		"degree";
+		"treewidth_number";
+		"distance";
+		"forest";
+		"degeneracy";
 	}
 	subgraph { # 2p algebra of multigraphs (JAR19 generalised in CPP20)
 		node [style=filled; color="magenta3"];
@@ -60,6 +66,8 @@ digraph dependencies {
 		"embedding";
 		"K4plane";
 		"wagner";
+		"plane_minor";
+		"plane_euler";
 	}
 	subgraph {
 		rank="same";

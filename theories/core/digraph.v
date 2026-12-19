@@ -719,6 +719,10 @@ Section IPath.
     by case: p {Ip}.
   Qed.
 
+  (** An irredundant path has fewer than [#|G|] edges. *)
+  Lemma irred_size (p : Path x y) : irred p -> size (tail p) < #|G|.
+  Proof. by move=> /irred_upath/upath_size. Qed.
+
   Definition irred_of (p0 : UPath x y) : IPath := 
     let (p,Up) := p0 in (Sub (Build_Path (upathW Up)) (upath_irred Up)).
   Definition upath_of (p0 : IPath) : UPath x y := 
