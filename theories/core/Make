@@ -20,6 +20,7 @@ arc.v
 digraph.v
 sgraph.v
 degree.v
+distance.v
 helly.v
 connectivity.v
 treewidth.v
