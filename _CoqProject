@@ -64,6 +64,7 @@ theories/core/partition.v
 theories/core/coloring.v
 theories/core/degeneracy.v
 theories/core/wpgt.v
+theories/core/ramsey.v
 
 ## Kuratowski's/Wagner's theorem (ITP 21)
 theories/planar/hmap_ops.v
