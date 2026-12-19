@@ -31,6 +31,17 @@ Proof.
 by move => no_isoG u; have [v uv] := no_isoG u; exists v; rewrite /edge_rel/= uv.
 Qed.
 
+(** The complete graph ['K_n.+2] has no isolated vertex. *)
+Lemma no_isolated_Kn n : no_isolated 'K_n.+2.
+Proof.
+move=> i; case: (eqVneq i ord0) => [->|iD0]; last by exists ord0.
+by exists ord_max.
+Qed.
+
+(** The complete bipartite graph ['K_n.+1,m.+1] has no isolated vertex. *)
+Lemma no_isolated_Knm n m : no_isolated 'K_n.+1,m.+1.
+Proof. by case=> i; [exists (inr ord0)|exists (inl ord0)]. Qed.
+
 (** In this file we define what it means for a hypermap to represent a simple graph. *)
 
 Record embedding (G : sgraph) (D : hypermap) (f : D -> G) := 
@@ -318,6 +329,26 @@ apply: leq_trans (emb_degree _) _. exact: order_le_fix.
 Qed.
 
 End Embedding.
+
+(** For an embedding [g], each edge [u -- v] comes from a dart [z] with
+[g z = u] and [g (edge z) = v]. *)
+Lemma emb_dart (G : sgraph) (D : hypermap) (g : D -> G) (u v : G) :
+  embedding g -> u -- v -> exists z, g z = u /\ g (edge z) = v.
+Proof.
+move=> emb_g uv.
+have [du gdu] := codomP (emb_surj emb_g u).
+have [dv gdv] := codomP (emb_surj emb_g v).
+move: uv; rewrite gdu gdv -(emb_edge emb_g) => /exists_inP[z].
+by rewrite !inE !(emb_vertex emb_g) => /eqP-> /eqP->; exists z.
+Qed.
+
+(** A graph with an embedding has no isolated vertex. *)
+Lemma emb_no_isolated (G : sgraph) (D : hypermap) (g : D -> G) :
+  embedding g -> no_isolated G.
+Proof.
+move=> emb_g u; have [z ->] := codomP (emb_surj emb_g u).
+by exists (g (edge z)); rewrite -(emb_edge emb_g) adjn_edge.
+Qed.
 
 
 Lemma homo_cycle (aT rT : Type) (f : aT -> rT) (e1 : rel aT) (e2 : rel rT) (s : seq aT) :
@@ -1041,6 +1072,68 @@ rewrite (eqP planarD) (leqn0) -/(planar D') => planarD'.
 by exists; apply: Build_plane_embedding emb_g' planarD'.
 Qed.
 
+(** ** Deleting an edge of a plain hypermap *)
+
+Section DeleteEdge.
+Variables (D : hypermap) (plainD : plain D) (x : D).
+
+Local Notation "'@cnode[' G ]" := (fconnect (@node G))
+  (at level 1, format "'@cnode[' G ]").
+
+Let exDx : edge x != x. Proof. by rewrite plain_neq. Qed.
+
+(** [hdel_edge] is the plain hypermap [D] without the edge of its dart [x],
+that is without the darts [x] and [edge x], by two Walkup transformations. *)
+Definition hdel_edge := @WalkupE (WalkupF x) (Sub (edge x) exDx).
+
+Local Notation D' := hdel_edge.
+
+(** Deleting an edge does not increase the genus. *)
+Lemma genus_hdel_edge : genus D' <= genus D.
+Proof. exact: leq_trans (le_genus_WalkupE _) (le_genus_WalkupF _). Qed.
+
+(** Deleting an edge leaves fewer darts. *)
+Lemma card_hdel_edge : #|D'| < #|D|.
+Proof. by rewrite -card_S_Walkup /WalkupF /= card_sig max_card. Qed.
+
+(** In [WalkupF x], a dart [z] other than [x] and [edge x] differs from
+[edge x]. *)
+Lemma hdel_edge_proof (z : D) (zDx : z != x) (zDex : z != edge x) :
+  (Sub z zDx : WalkupF x) != Sub (edge x) exDx.
+Proof. by rewrite -val_eqE. Qed.
+
+(** The dart of [hdel_edge] for a dart [z] other than [x] and [edge x]. *)
+Definition hdel_edge_dart (z : D) (zDx : z != x) (zDex : z != edge x) : D' :=
+  Sub (Sub z zDx) (hdel_edge_proof zDx zDex).
+
+(** A dart of [hdel_edge] is neither [x] nor [edge x]. *)
+Lemma hdel_edge_val (u : D') : val (val u) != x /\ val (val u) != edge x.
+Proof. by case: u => [[u uDx] uDex]. Qed.
+
+(** On the remaining darts, [edge] in [hdel_edge] is [edge] in [D]. *)
+Lemma hdel_edgeE (u : D') : val (val (edge u)) = edge (val (val u) : D).
+Proof.
+have plain_eq := plain_eq plainD.
+rewrite /= ![sval (if _ then _ else _)]fun_if /= -!val_eqE /=.
+rewrite !plain_eq !eqxx ifF // -(inj_eq edgeI) plain_eq.
+by case: (hdel_edge_val u) => _ /negbTE.
+Qed.
+
+(** Deleting an edge keeps the hypermap plain. *)
+Lemma plain_hdel_edge : plain D'.
+Proof.
+apply/plainP => u _; split.
+- by do 2 apply: val_inj; rewrite !hdel_edgeE plain_eq.
+- by rewrite -!val_eqE /= -!/(val (val _)) hdel_edgeE plain_neq.
+Qed.
+
+(** Two darts of [hdel_edge] are in the same node cycle iff they are in [D]. *)
+Lemma cnode_hdel_edge (u v : D') :
+  cnode u v = @cnode[D] (val (val u)) (val (val v)).
+Proof. by rewrite !walkup.fconnect_skip. Qed.
+
+End DeleteEdge.
+
 (** Removing parallel edges *)
 
 Section RemoveParallelEdges.
@@ -1057,62 +1150,45 @@ have [|simpleD] := boolP b; rewrite /b; last first.
   by move: simpleD => /existsPn /(_ x) /exists_inPn /(_ _ xDy); rewrite n_x_y. }
 move=> /existsP [x /exists_inP [y xDy /andP[n_x_y n_ex_ey]]].
 have plainD : plain D by apply: emb_plain emb_g.
-have exF : edge x != x by rewrite plain_neq.
-pose D' := @WalkupE (WalkupF x) (Sub (edge x) exF).
+pose D' := hdel_edge plainD x.
 pose g' (z : D') := g (val (val z)).
 suff emb_g' : embedding g'.
-{ have leD : #|D'| < #|D|.
-    by rewrite /D' -card_S_Walkup /WalkupF /= card_sig max_card.
-  have [D'' [g'' [D1 D2 D3]]] := IH _ leD _  emb_g'. 
-  exists D'', g''; split => //; apply: leq_trans D3 _. 
-  exact: leq_trans (le_genus_WalkupE _) (le_genus_WalkupF _). }
+{ have [D'' [g'' [D1 D2 D3]]] := IH _ (card_hdel_edge plainD x) _ emb_g'. 
+  exists D'', g''; split => //; exact: leq_trans D3 (genus_hdel_edge _ _). }
 rewrite eq_sym in xDy.
 have plain_eq := plain_eq plainD.
 have yDex : y != edge x. 
 { apply: contraNneq (emb_loopless emb_g) => y_ex. by apply/existsP; exists x; rewrite -y_ex. }
-have inDpf (z : D) (zDx : z != x) (zDex : z != edge x) : 
-  (Sub z zDx) != Sub (edge x) exF :> WalkupF x by rewrite -val_eqE.
-pose inD' (z:D) (zDx : z != x) (zDex : z != edge x) : D' := 
-  Sub (Sub z zDx) (inDpf z zDx zDex).
-have plainD' : plain D'.
-{ apply/plainP => u _; case: u => [[u U1] U2']. 
-  have U2 : @edge D u != x by rewrite -!val_eqE /= -(inj_eq edgeI) /= plain_eq in U2'. 
-  split.
-  + do 2 apply: val_inj; rewrite /= ![sval (if _ then _ else _)]fun_if.
-    rewrite -!val_eqE /= ![sval (if _ then _ else _)]fun_if.
-    rewrite plain_eq !eqxx /=. 
-    by rewrite (negbTE U2) plain_eq (negbTE U1).
-  + rewrite -!val_eqE /= ![sval (if _ then _ else _)]fun_if /=.
-    by rewrite -!val_eqE /= plain_eq !eqxx (negbTE U2) plain_neq. }
-split => //.
+split; first exact: plain_hdel_edge.
 - (* chose [y] (resp. [edge y]) if [x]/[edge x] is the preimage *)
   move=> v; have [z g_z] := codomP (emb_surj emb_g v).
   have [xVex|] := boolP (z \in pred2 x (edge x)).
   + case/pred2P : xVex => ?; subst z v; apply/codomP.
-    * by exists (inD' _ xDy yDex); apply/eqP; rewrite -(emb_vertex emb_g).
+    * exists (hdel_edge_dart plainD xDy yDex).
+      by apply/eqP; rewrite -(emb_vertex emb_g).
     * rewrite -(inj_eq edgeI) in xDy; rewrite -(inj_eq edgeI) plain_eq in yDex.
-      by exists (inD' _ yDex xDy); apply/eqP; rewrite -(emb_vertex emb_g).
-  + rewrite !inE negb_or => /andP [zDx zDex]. by apply/codomP; exists (inD' _ zDx zDex).
-- move => u v. by rewrite !walkup.fconnect_skip /= (emb_vertex emb_g).
+      exists (hdel_edge_dart plainD yDex xDy).
+      by apply/eqP; rewrite -(emb_vertex emb_g).
+  + rewrite !inE negb_or => /andP [zDx zDex].
+    by apply/codomP; exists (hdel_edge_dart plainD zDx zDex).
+- by move=> u v; rewrite cnode_hdel_edge (emb_vertex emb_g).
 - move => u v. 
-  have edge_val (z : D') : @edge D (val (val z)) = val (val (edge z)).
-  { rewrite /= ![sval (if _ then _ else _)]fun_if /= -!val_eqE /=.
-    rewrite !plain_eq !eqxx ifF // -(inj_eq edgeI) plain_eq. 
-    by move: (valP z); rewrite -val_eqE => /=/negbTE->. }
   suff -> : adjn u v = @adjn D (val (val u)) (val (val v)) by apply: emb_edge.
   apply/exists_inP/exists_inP => -[z]; rewrite !inE.
-  + by rewrite !walkup.fconnect_skip; exists (val (val z)); rewrite // edge_val.
+  + by rewrite !cnode_hdel_edge; exists (val (val z)); rewrite // -hdel_edgeE.
   + have [xVex|] := boolP (z \in pred2 x (edge x)).
     * wlog -> : z u v {xVex} / z = x => [W|].
       { case/pred2P : xVex => z_ex ; first exact: W.
         move=> n_u n_v. move: (W (edge z) v u); rewrite {1}z_ex !plain_eq.
-        case => // z'. exists (edge z') => //. by rewrite (geometry.plain_eq plainD'). }
-      exists (inD' _ xDy yDex); rewrite !inE !walkup.fconnect_skip //=.
+        case => // z'. exists (edge z') => //.
+        by rewrite (geometry.plain_eq (plain_hdel_edge plainD x)). }
+      exists (hdel_edge_dart plainD xDy yDex);
+        rewrite !inE !cnode_hdel_edge ?hdel_edgeE.
         exact: connect_trans n_x_y.
-      rewrite fun_if -val_eqE /= plain_eq !eqxx -(inj_eq edgeI) plain_eq (negbTE yDex).
       exact: connect_trans n_ex_ey.
     * rewrite inE negb_or => /andP[zDx zDex] n_u_z n_v_ez.
-      by exists (inD' _ zDx zDex); rewrite !inE !walkup.fconnect_skip // -edge_val.
+      exists (hdel_edge_dart plainD zDx zDex);
+        by rewrite !inE !cnode_hdel_edge // hdel_edgeE.
 Qed.
 
 Lemma le_genus_planar (D D' : hypermap) : genus D' <= genus D -> planar D -> planar D'.
