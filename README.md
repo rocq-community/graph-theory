@@ -95,6 +95,7 @@ This project contains:
   - trees and forests: edge counts, spanning trees, leaves
   - degrees: minimum and maximum degree, handshake lemma
   - distance and diameter
+  - bipartite graphs: no odd cycle
   - minors and tree decompositions
   - treewidth as a number: minor-monotone, small values (forests, K3, K4, Kn)
   - Menger's theorem and some of its corollaries (Hall's marriage theorem and König's theorem)
