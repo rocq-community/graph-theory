@@ -92,6 +92,7 @@ This project contains:
   - Euler's theorem: Euler trails and circuits in multigraphs
     (Hierholzer's algorithm)
   - paths, trees, forests, isomorphism, connected components, etc.
+  - trees and forests: edge counts, spanning trees, leaves
   - degrees: minimum and maximum degree, handshake lemma
   - distance and diameter
   - minors and tree decompositions
