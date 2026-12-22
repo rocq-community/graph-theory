@@ -78,3 +78,4 @@ theories/planar/embedding.v
 theories/planar/K4plane.v
 theories/planar/wagner.v
 theories/planar/plane_minor.v
+theories/planar/plane_euler.v
