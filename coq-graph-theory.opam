@@ -24,10 +24,9 @@ build: [make "-j%{jobs}%"]
 install: [make "install"]
 depends: [
   "coq" {>= "8.19"}
-  "coq-mathcomp-ssreflect" {>= "2.5.0"}
+  "coq-mathcomp-ssreflect" {>= "2.6.0"}
   "coq-mathcomp-algebra" 
   "coq-mathcomp-finmap" 
-  "coq-mathcomp-algebra-tactics" 
   "coq-hierarchy-builder" {>= "1.5.0"}
   "coq-fourcolor" 
 ]
