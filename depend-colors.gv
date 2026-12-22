@@ -23,6 +23,7 @@ digraph dependencies {
 		"connectivity";
 		"excluded";
 		"checkpoint";
+		"ramsey";
 		"dom";
 		 "coloring";
 		 "wpgt";

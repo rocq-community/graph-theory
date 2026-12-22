@@ -65,6 +65,11 @@ End Cliques.
 
 Notation "ω( A )" := (omega_mem (mem A)) (format "ω( A )").
 
+(** A graph is [k]-clique-free if it has no clique of size [k]. *)
+Definition clique_free k (G : sgraph) := ω(G) < k.
+Notation "k .-clique_free" := (clique_free k)
+  (at level 2, format "k .-clique_free").
+
 Definition maxcliques (G : sgraph) (H : {set G}) := 
   [set K in cliques H | ω(H) <= #|K|].
 
@@ -575,3 +580,145 @@ Lemma diso_chi A : χ(A) = χ(i @: A).
 Abort.
 
 End Iso.
+
+(** ** Cliques and stable sets *)
+
+Section OmegaOpn.
+Variable G : sgraph.
+Implicit Types (A : {set G}) (x : G).
+
+(** Restricting [A] to the neighbours of one of its vertices lowers [ω]. *)
+Lemma omega_opn A x : x \in A -> ω(N(x) :&: A) < ω(A).
+Proof.
+move=> xA; case: omegaP => K; rewrite !inE -andbA => /and3P[subK clK _].
+have xNK : x \notin K by apply/negP => /(subsetP subK); rewrite !inE sg_irrefl.
+rewrite -add1n -[1 + _]/(true + #|K|) -xNK -cardsU1; apply: clique_bound.
+rewrite !inE subUset sub1set xA (subset_trans subK) ?subsetIr //=.
+apply/cliqueP/cliqueU1; [exact: subset_trans subK (subsetIl _ _)|exact/cliqueP].
+Qed.
+
+End OmegaOpn.
+
+(** Removing from [A] one of its vertices and its neighbours lowers [α]. *)
+Lemma alpha_opn (G : sgraph) (A : {set G}) (x : G) :
+  x \in A -> α(A :\ x :\: N(x)) < α(A).
+Proof.
+move=> xA; have := @omega_opn (compl G) A x xA; rewrite !omega_compl.
+suff -> : N(compl G; x) :&: A = A :\ x :\: N(x) :> {set G} by [].
+apply/setP => y; rewrite !inE /= /edge_rel /=.
+by rewrite eq_sym andbA [(y != x) && _]andbC.
+Qed.
+
+(** A graph with an edge has a clique of size 2. *)
+Lemma omega_gt1 (G : sgraph) (x y : G) : x -- y -> 1 < ω(G).
+Proof.
+move=> xy; have := @clique_bound G [set x; y] [set: G].
+rewrite cards2 sg_edgeNeq // omegaT; apply; rewrite !inE subsetT.
+by apply/cliqueP/clique2.
+Qed.
+
+(** [3.-clique_free G] means that [G] has no triangle. *)
+Lemma triangle_freeP (G : sgraph) :
+  reflect (forall x y z : G, x -- y -> y -- z -> z -- x -> False)
+          (3.-clique_free G).
+Proof.
+rewrite /clique_free ltnS -omegaT.
+apply: (iffP idP) => [leG2 x y z xy yz zx|noT].
+  move: leG2; rewrite leqNgt => /negP; apply.
+  apply: leq_trans (clique_bound (K := [set x; y; z]) _).
+    rewrite -setUA cardsU1 cards2 !inE negb_or (sg_edgeNeq xy).
+    by rewrite (sg_edgeNeq yz) eq_sym (sg_edgeNeq zx).
+  rewrite inE subsetT /=; apply/cliqueP => s t; rewrite !inE.
+  by do 2![move=> /orP[/orP[]|]/eqP->]; rewrite ?eqxx // => _; rewrite 1?sg_sym.
+case: omegaP => K /maxclique_clique clK.
+rewrite leqNgt; apply/negP => /card_gt2P [x [y [z [[xK yK zK] [xy yz zx]]]]].
+exact: noT (clK x y xK yK xy) (clK y z yK zK yz) (clK z x zK xK zx).
+Qed.
+
+(** Complete bipartite graphs are triangle-free. *)
+Lemma triangle_free_Knm n m : 3.-clique_free 'K_n,m.
+Proof. by apply/triangle_freeP => -[?|?] [?|?] [?|?]. Qed.
+
+(** The stability number [α] is monotone for set inclusion. *)
+Lemma sub_alpha (G : sgraph) (A B : {set G}) : A \subset B -> α(A) <= α(B).
+Proof.
+by move=> subAB; rewrite -!omega_compl; exact: (@sub_omega (compl G)).
+Qed.
+
+(** The neighbourhood of a vertex has a smaller clique number than [G]. *)
+Lemma omega_induced_opn (G : sgraph) (x : G) : ω(induced N(x)) < ω(G).
+Proof.
+rewrite -omegaT (omega_isubgraph (induced_isubgraph N(x))) -omegaT.
+suff -> : [set induced_isubgraph N(x) z | z in [set: induced N(x)]] =
+          N(x) :&: [set: G] by apply: omega_opn.
+by rewrite setIT -[RHS]setE; exact: imset_valT.
+Qed.
+
+(** ** Cycles *)
+
+(** A cycle of length at least 4 has clique number 2. *)
+Lemma omega_cycle_graph n : 3 < n -> ω(cycle_graph n) = 2.
+Proof.
+move=> n3; apply/eqP; rewrite eqn_leq; apply/andP; split; last first.
+  have n1 : 1 < n by apply: ltn_trans n3.
+  have e01 : (Ordinal (ltnW n1) : cycle_graph n) -- Ordinal n1.
+    by rewrite /edge_rel /= modn_small.
+  exact: omega_gt1 e01.
+apply/triangle_freeP.
+have sS (a : nat) : (a %% n).+1 %% n = a.+1 %% n.
+  by rewrite -addn1 modnDml addn1.
+have inj (a b : cycle_graph n) : a.+1 %% n = b.+1 %% n -> a = b.
+  move=> /eqP; rewrite -(addn1 a) -(addn1 b) eqn_modDr !modn_small // => /eqP.
+  exact: val_inj.
+have cyc (a b c : cycle_graph n) :
+    a.+1 %% n = b -> b.+1 %% n = c -> c.+1 %% n = a -> False.
+  move=> ab bc ca; have ac : a.+2 %% n = c by rewrite -bc -ab sS.
+  have e : a.+3 %% n = a by rewrite -[RHS]ca -ac sS.
+  have : a + 3 == a + 0 %[mod n].
+    by rewrite addn0 (modn_small (ltn_ord a)) addn3 e.
+  by rewrite eqn_modDl mod0n modn_small.
+move=> x y z; rewrite /edge_rel /=.
+move=> /andP[xy /orP[/eqP sxy|/eqP syx]] /andP[yz /orP[/eqP syz|/eqP szy]].
+- by case/andP=> _ /orP[/eqP szx|/eqP sxz]; [exact: cyc sxy syz szx|
+    by move: yz; rewrite -(val_eqE y) /= -sxy -sxz eqxx].
+- case/andP=> zx _; move: zx; rewrite (inj z x) ?eqxx //.
+  by rewrite szy sxy.
+- case/andP=> zx _; move: zx.
+  by rewrite -(val_eqE z) /= -syz -syx eqxx.
+- case/andP=> _ /orP[/eqP szx|/eqP sxz].
+    by move: xy; rewrite -(val_eqE x) /= -szy -szx eqxx.
+  exact: cyc syx sxz szy.
+Qed.
+
+(** A cycle of length [n >= 2] has stability number [n./2]. *)
+Lemma alpha_cycle_graph n : 1 < n -> α(cycle_graph n) = n./2.
+Proof.
+move=> n1; have n0 : 0 < n by apply: ltnW.
+rewrite -alphaT; apply/eqP; rewrite eqn_leq; apply/andP; split.
+  case: alphaP => S /maxstabset_stable stS.
+  pose f (x : 'I_n) := Ordinal (ltn_pmod x.+1 n0).
+  have f_inj : injective f.
+    move=> x y /(congr1 val) /= /eqP.
+    rewrite -(addn1 x) -(addn1 y) eqn_modDr !modn_small //.
+    by move=> /eqP xy; apply: val_inj.
+  have xfx (x : cycle_graph n) : x -- f x.
+    rewrite /edge_rel /= eqxx andbT; apply/eqP => /(congr1 val) /= /eqP.
+    rewrite -{1}(modn_small (ltn_ord x)) -{1}[val x]addn0 -(addn1 x).
+    by rewrite eqn_modDl mod0n modn_small.
+  have disj : [disjoint S & f @: S].
+    apply/pred0P => y /=; apply/andP => -[yS /imsetP[x xS yfx]].
+    by move/stableP: stS => /(_ x y xS yS); rewrite yfx xfx.
+  have := leq_card_setU S (f @: S); rewrite disj card_imset // addnn.
+  rewrite geq_half_double => -[_ /eqP <-].
+  by rewrite (leq_trans (max_card _)) ?card_ord.
+have g_lt (i : 'I_n./2) : (i.*2).+1 < n.
+  by rewrite -doubleS -geq_half_double.
+pose g (i : 'I_n./2) : cycle_graph n := Ordinal (ltnW (g_lt i)).
+have g_inj : injective g.
+  by move=> i j /(congr1 val) /= /double_inj ij; apply: val_inj.
+rewrite -[X in X <= _]card_ord -(card_imset _ g_inj).
+apply: stabset_bound; rewrite in_stabsets subsetT; apply/stableP.
+move=> _ _ /imsetP[i _ ->] /imsetP[j _ ->]; rewrite /edge_rel /=.
+rewrite !modn_small ?g_lt //; apply/negP => /andP[_].
+by case/orP=> /eqP/(congr1 odd); rewrite /= !odd_double.
+Qed.

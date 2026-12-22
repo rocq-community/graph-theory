@@ -62,6 +62,7 @@ theories/core/dom.v
 theories/core/partition.v
 theories/core/coloring.v
 theories/core/wpgt.v
+theories/core/ramsey.v
 
 ## Euler's theorem for multigraphs
 theories/core/euler.v

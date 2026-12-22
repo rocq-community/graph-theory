@@ -86,3 +86,26 @@ End Degree.
 (** Notations for the minimum and maximum degrees *)
 Notation "δ( G )" := (mindeg G) (format "δ( G )").
 Notation "Δ( G )" := (maxdeg G) (format "Δ( G )").
+
+(** The edges of [G] are at most those inside [N(x)] plus the degrees of the
+vertices outside [N(x)]. *)
+Lemma card_edge_opn (G : sgraph) (x : G) :
+  #|E(G)| <= #|E(induced N(x))| + \sum_(y in ~: N(x)) deg y.
+Proof.
+have leS : #|\bigcup_(y in ~: N(x)) star y| <= \sum_(y in ~: N(x)) deg y.
+  elim/big_rec2: _ => [|y n U _ leU]; first by rewrite cards0.
+  exact: leq_trans (leq_card_setU _ _) (leq_add (eq_leq (card_star y)) leU).
+pose f (e : {set induced N(x)}) := val @: e.
+apply: leq_trans (leq_add (leq_imset_card f _) leS).
+apply: leq_trans (leq_card_setU _ _); apply/subset_leq_card/subsetP => e.
+case/edgesP => u [v [-> uv]].
+have [uN|uN] := boolP (u \in N(x)); last first.
+  apply/setUP; right; apply/bigcupP; exists u; first by rewrite inE.
+  by apply/imsetP; exists v; rewrite ?inE.
+have [vN|vN] := boolP (v \in N(x)); last first.
+  apply/setUP; right; apply/bigcupP; exists v; first by rewrite inE.
+  by apply/imsetP; exists u; rewrite ?inE 1?sgP // setUC.
+apply/setUP; left; apply/imsetP; exists [set Sub u uN; Sub v vN].
+  by rewrite in_edges induced_edge.
+by rewrite /f imsetU1 imset_set1.
+Qed.
