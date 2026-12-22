@@ -196,6 +196,27 @@ Qed.
 
 End SMerge2Proj.
 
+(** Merging two distinct vertices with the same image keeps a minor map. *)
+Lemma minor_map_smerge2 (G H : sgraph) (phi : G -> option H) (x y : G)
+  (xDy : x != y) :
+  minor_map phi -> phi x = phi y ->
+  minor_map (fun u : smerge2 G x y => phi (val u)).
+Proof.
+move=> [surj_phi conn_phi edge_phi] phixy; pose f := smerge2_proj xDy.
+have phiP a : phi (val (f a)) = phi a.
+  by rewrite smerge2_projE; case: eqVneq => // ->.
+split.
+- by move=> i; have [a pa] := surj_phi i; exists (f a); rewrite phiP.
+- move=> i u v; rewrite !inE => uB vB.
+  apply: smerge2_proj_connect (conn_phi i (val u) (val v) _ _); rewrite ?inE //.
+  by move=> a; rewrite !inE phiP.
+- move=> i j ij; have [a [b [ai bj ab]]] := edge_phi i j ij.
+  move: ai bj; rewrite !inE => ai bj; exists (f a), (f b).
+  rewrite !inE !phiP ai bj; split => //; apply: smerge2_proj_hom => //.
+  apply: contraTneq ij => fab; move: ai bj.
+  by rewrite -(phiP a) -(phiP b) /f fab => /eqP-> /eqP[->]; rewrite sgP.
+Qed.
+
 (* not used, but it probably should by *)
 Lemma smerge2_neighbor (G : sgraph) (x y : G) (xDy : x != y) : 
   val @: N(Sub x xDy : smerge2 G x y) = (N(x) :|: N(y)) :\: [set x;y]. 

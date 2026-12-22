@@ -12,3 +12,4 @@ hcycle.v
 embedding.v
 K4plane.v
 wagner.v
+plane_minor.v
