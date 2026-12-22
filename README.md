@@ -91,6 +91,7 @@ This project contains:
   - directed graphs, simple graphs, multigraphs
   - paths, trees, forests, isomorphism, connected components, etc.
   - degrees: minimum and maximum degree, handshake lemma
+  - distance and diameter
   - minors and tree decompositions
   - treewidth as a number: minor-monotone, small values (forests, K3, K4, Kn)
   - Menger's theorem and some of its corollaries (Hall's marriage theorem and König's theorem)
