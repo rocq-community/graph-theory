@@ -21,6 +21,7 @@ digraph dependencies {
 		"treewidth";
 		"minor";
 		"connectivity";
+		"connectivity_number";
 		"excluded";
 		"checkpoint";
 		"ramsey";

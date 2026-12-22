@@ -1810,6 +1810,25 @@ Proof. by move=> x /=; rewrite sgP. Qed.
 Definition del_edges := SGraph del_edges_sym del_edges_irrefl.
 End del_edges.
 
+Section RemEdges.
+Variables (G : sgraph) (F : {set {set G}}).
+
+(** Adjacency in [G] minus the edges of [F], given as 2-sets of vertices. *)
+Definition rem_edges_rel := [rel x y : G | x -- y && ([set x; y] \notin F)].
+
+(** The relation [rem_edges_rel] is symmetric. *)
+Lemma rem_edges_sym : symmetric rem_edges_rel.
+Proof. by move=> x y /=; rewrite sgP setUC. Qed.
+
+(** The relation [rem_edges_rel] is irreflexive. *)
+Lemma rem_edges_irrefl : irreflexive rem_edges_rel.
+Proof. by move=> x /=; rewrite sgP. Qed.
+
+(** The graph [G] with the edges of [F] (2-sets of vertices) deleted. *)
+Definition rem_edges := SGraph rem_edges_sym rem_edges_irrefl.
+
+End RemEdges.
+
 Section del_edges_facts.
 Variables (G : sgraph).
 Implicit Types (x y z : G) (A e : {set G}).

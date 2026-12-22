@@ -28,6 +28,7 @@ theories/core/degree.v
 theories/core/distance.v
 theories/core/helly.v
 theories/core/connectivity.v
+theories/core/connectivity_number.v
 theories/core/treewidth.v
 theories/core/minor.v
 theories/core/excluded.v

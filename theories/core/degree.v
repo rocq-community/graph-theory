@@ -83,6 +83,20 @@ Qed.
 
 End Degree.
 
+(** In a graph with at least two vertices, deleting the edges at [x]
+disconnects [G]. *)
+Lemma star_cut (G : sgraph) (x : G) :
+  1 < #|G| -> ~ connected [set: rem_edges (star x)].
+Proof.
+move=> G1 /connectedTE conn.
+have [z zDx] : exists z, z != x.
+  have /card_gt1P [a [b [_ _ aDb]]] := G1.
+  by case: (eqVneq a x) => [ax|]; [exists b; rewrite -ax eq_sym|exists a].
+case/connectP: (conn x z) => -[/= _ zx|w s /= /andP [xw _] _].
+  by rewrite zx eqxx in zDx.
+by case/andP: xw => xw; rewrite (@imset_f _ _ (fun y => [set x; y])) ?inE.
+Qed.
+
 (** Notations for the minimum and maximum degrees *)
 Notation "δ( G )" := (mindeg G) (format "δ( G )").
 Notation "Δ( G )" := (maxdeg G) (format "Δ( G )").
