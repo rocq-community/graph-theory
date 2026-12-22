@@ -89,6 +89,8 @@ This project contains:
 
 - a general purpose Coq library about graph theory:
   - directed graphs, simple graphs, multigraphs
+  - Euler's theorem: Euler trails and circuits in multigraphs
+    (Hierholzer's algorithm)
   - paths, trees, forests, isomorphism, connected components, etc.
   - degrees: minimum and maximum degree, handshake lemma
   - distance and diameter
