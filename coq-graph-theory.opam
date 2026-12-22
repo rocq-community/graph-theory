@@ -1,3 +1,6 @@
+# This file was generated from `meta.yml`, please do not edit manually.
+# Follow the instructions on https://github.com/coq-community/templates to regenerate.
+
 opam-version: "2.0"
 maintainer: "christian.doczkal@mpi-sp.org"
 version: "dev"
@@ -7,20 +10,26 @@ dev-repo: "git+https://github.com/coq-community/graph-theory.git"
 bug-reports: "https://github.com/coq-community/graph-theory/issues"
 license: "CECILL-B"
 
-synopsis: "General graph theory definitions and results in Coq and MathComp"
+synopsis: "Graph theory definitions and results in Coq and MathComp"
 description: """
-Formalized general graph theory definitions and results using Coq and
-the Mathematical Components library, including various standard results
-from the literature (e.g., Menger's Theorem and Hall's Marriage Theorem)."""
+A library of formalized graph theory results, including various
+standard results from the literature (e.g., Menger's Theorem, Hall's
+Marriage Theorem, the excluded minor characterization of
+treewidth-two graphs, and Wagner's Theorem) as well as some more
+recent results arising from the study of relation algebra within
+the ERC CoVeCe project (e.g., soundness and completeness of an
+axiomatization of graph isomorphism)."""
 
-build: ["dune" "build" "-p" name "-j" jobs]
+build: [make "-j%{jobs}%"]
+install: [make "install"]
 depends: [
-  "dune" {>= "3.5"}
   "coq" {>= "8.19"}
   "coq-mathcomp-ssreflect" {>= "2.5.0"}
   "coq-mathcomp-algebra" 
   "coq-mathcomp-finmap" 
+  "coq-mathcomp-algebra-tactics" 
   "coq-hierarchy-builder" {>= "1.5.0"}
+  "coq-fourcolor" 
 ]
 
 tags: [
@@ -29,7 +38,7 @@ tags: [
   "keyword:minors"
   "keyword:treewidth"
   "keyword:algebra"
-  "logpath:GraphTheory.core"
+  "logpath:GraphTheory"
 ]
 authors: [
   "Christian Doczkal"

@@ -43,11 +43,11 @@ axiomatization of graph isomorphism).
   - Christian Doczkal (initial)
   - Damien Pous (initial)
   - Daniel Severín (external contributor)
-- Coq-community maintainer(s):
+- Rocq-community maintainer(s):
   - Christian Doczkal ([**@chdoc**](https://github.com/chdoc))
   - Damien Pous ([**@damien-pous**](https://github.com/damien-pous))
 - License: [CeCILL-B](LICENSE)
-- Compatible Coq versions: 8.19 or later
+- Compatible Rocq/Coq versions: 8.19 or later
 - Additional dependencies:
   - MathComp's [SSReflect library](https://math-comp.github.io), version 2.5.0 or later
   - MathComp's [Algebra library](https://math-comp.github.io)
@@ -55,7 +55,7 @@ axiomatization of graph isomorphism).
   - MathComp's [Algebra tactics](https://github.com/math-comp/algebra-tactics)
   - [Hierarchy Builder](https://github.com/math-comp/hierarchy-builder), version 1.5.0 or later
   - Gonthier's [formal proof](https://github.com/coq-community/fourcolor) of the Four-Color Theorem (optional dependency)
-- Coq namespace: `GraphTheory`
+- Rocq/Coq namespace: `GraphTheory`
 - Related publication(s):
   - [A Variant of Wagner's Theorem Based on Combinatorial Hypermaps](https://hal.inria.fr/hal-03142192) doi:[10.4230/LIPIcs.ITP.2021.17](https://doi.org/10.4230/LIPIcs.ITP.2021.17)
   - [Graph Theory in Coq - Minors, Treewidth, and Isomorphisms](https://hal.archives-ouvertes.fr/hal-02316859) doi:[10.1007/s10817-020-09543-2](https://doi.org/10.1007/s10817-020-09543-2)

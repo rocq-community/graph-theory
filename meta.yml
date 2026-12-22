@@ -68,13 +68,9 @@ supported_coq_versions:
   opam: '{>= "8.19"}'
 
 tested_coq_opam_versions:
-- version: 'rocq-prover-dev'
-  repo: 'mathcomp/mathcomp-dev'
-- version: '2.5.0-coq-8.20'
+- version: '2.6.0-rocq-prover-9.2'
   repo: 'mathcomp/mathcomp'
-- version: '2.5.0-rocq-prover-9.0'
-  repo: 'mathcomp/mathcomp'
-- version: '2.5.0-rocq-prover-9.1'
+- version: '2.6.0-rocq-prover-9.3'
   repo: 'mathcomp/mathcomp'
 
 ci_cron_schedule: '25 5 * * 5'
