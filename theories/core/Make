@@ -52,5 +52,6 @@ dom.v
 euler.v
 partition.v
 coloring.v
+degeneracy.v
 wpgt.v
 ramsey.v

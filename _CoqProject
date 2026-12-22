@@ -64,6 +64,7 @@ theories/core/dom.v
 ## Graph Coloring
 theories/core/partition.v
 theories/core/coloring.v
+theories/core/degeneracy.v
 theories/core/wpgt.v
 theories/core/ramsey.v
 
