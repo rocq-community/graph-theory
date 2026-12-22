@@ -16,10 +16,13 @@ digraph dependencies {
 		node [style=filled; color="orange"];
 		"digraph";
 		"sgraph";
+		"euler";
 		"helly";
 		"treewidth";
+		"bipartite";
 		"minor";
 		"connectivity";
+		"connectivity_number";
 		"excluded";
 		"checkpoint";
 		"ramsey";

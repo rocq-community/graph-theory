@@ -21,8 +21,10 @@ digraph.v
 sgraph.v
 degree.v
 distance.v
+bipartite.v
 helly.v
 connectivity.v
+connectivity_number.v
 treewidth.v
 minor.v
 forest.v
@@ -47,6 +49,7 @@ extraction_def.v
 extraction_iso.v
 extraction_top.v
 dom.v
+euler.v
 partition.v
 coloring.v
 degeneracy.v
